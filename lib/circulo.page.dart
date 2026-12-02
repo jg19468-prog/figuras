@@ -24,6 +24,7 @@ class _CirculoPageState extends State<CirculoPage> {
   }
 
   void calcular() {
+    FocusScope.of(context).unfocus();
     final r = leerNumero(radio);
 
     if (r == null || r <= 0) {
@@ -44,6 +45,7 @@ class _CirculoPageState extends State<CirculoPage> {
   }
 
   void limpiar() {
+    FocusScope.of(context).unfocus();
     radio.clear();
     setState(() {
       area = '';
@@ -54,8 +56,10 @@ class _CirculoPageState extends State<CirculoPage> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       child: SingleChildScrollView(
+        primary: false,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -71,36 +75,32 @@ class _CirculoPageState extends State<CirculoPage> {
               children: [
                 CampoNumero(controller: radio, etiqueta: 'Radio (r)'),
                 const SizedBox(height: 15),
-                ElevatedButton.icon(
+                BotonPrincipal(
                   onPressed: calcular,
-                  icon: const Icon(Icons.calculate),
-                  label: const Text('Calcular área y perímetro'),
+                  icono: Icons.calculate_rounded,
+                  texto: 'Calcular área y perímetro',
                 ),
                 const SizedBox(height: 15),
-                Row(
+                FilaAdaptable(
+                  anchoMinimo: 145,
                   children: [
-                    Expanded(
-                      child: CajaResultado(
+                    CajaResultado(
                         etiqueta: 'Área del círculo',
                         valor: area,
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: CajaResultado(
+                    CajaResultado(
                         etiqueta: 'Perímetro (circunferencia)',
                         valor: perimetro,
                       ),
-                    ),
                   ],
                 ),
               ],
             ),
             const SizedBox(height: 15),
-            OutlinedButton.icon(
+            BotonSecundario(
               onPressed: limpiar,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Limpiar campos'),
+              icono: Icons.restart_alt_rounded,
+              texto: 'Limpiar campos',
             ),
           ],
         ),

@@ -37,6 +37,7 @@ class _TrianguloPageState extends State<TrianguloPage> {
   }
 
   void calcularArea() {
+    FocusScope.of(context).unfocus();
     final b = leerNumero(base);
     final h = leerNumero(altura);
 
@@ -54,6 +55,7 @@ class _TrianguloPageState extends State<TrianguloPage> {
   }
 
   void calcularPerimetro() {
+    FocusScope.of(context).unfocus();
     final l1 = leerNumero(lado1);
     final l2 = leerNumero(lado2);
     final l3 = leerNumero(lado3);
@@ -66,12 +68,19 @@ class _TrianguloPageState extends State<TrianguloPage> {
       return;
     }
 
+    if (l1 + l2 <= l3 || l1 + l3 <= l2 || l2 + l3 <= l1) {
+      setState(() => perimetro = '');
+      avisar('Los lados deben formar un triángulo válido');
+      return;
+    }
+
     setState(() {
       perimetro = '${formato(l1 + l2 + l3)} u';
     });
   }
 
   void limpiar() {
+    FocusScope.of(context).unfocus();
     base.clear();
     altura.clear();
     lado1.clear();
@@ -86,8 +95,10 @@ class _TrianguloPageState extends State<TrianguloPage> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       child: SingleChildScrollView(
+        primary: false,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -101,25 +112,20 @@ class _TrianguloPageState extends State<TrianguloPage> {
               titulo: 'Área',
               icono: Icons.square_foot,
               children: [
-                Row(
+                FilaAdaptable(
                   children: [
-                    Expanded(
-                      child: CampoNumero(controller: base, etiqueta: 'Base (b)'),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: CampoNumero(
+                    CampoNumero(controller: base, etiqueta: 'Base (b)'),
+                    CampoNumero(
                         controller: altura,
                         etiqueta: 'Altura (h)',
                       ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 15),
-                ElevatedButton.icon(
+                BotonPrincipal(
                   onPressed: calcularArea,
-                  icon: const Icon(Icons.calculate),
-                  label: const Text('Calcular área'),
+                  icono: Icons.calculate_rounded,
+                  texto: 'Calcular área',
                 ),
                 const SizedBox(height: 15),
                 CajaResultado(etiqueta: 'Área del triángulo', valor: area),
@@ -130,26 +136,18 @@ class _TrianguloPageState extends State<TrianguloPage> {
               titulo: 'Perímetro',
               icono: Icons.straighten,
               children: [
-                Row(
+                FilaAdaptable(
                   children: [
-                    Expanded(
-                      child: CampoNumero(controller: lado1, etiqueta: 'Lado 1'),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: CampoNumero(controller: lado2, etiqueta: 'Lado 2'),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: CampoNumero(controller: lado3, etiqueta: 'Lado 3'),
-                    ),
+                    CampoNumero(controller: lado1, etiqueta: 'Lado 1'),
+                    CampoNumero(controller: lado2, etiqueta: 'Lado 2'),
+                    CampoNumero(controller: lado3, etiqueta: 'Lado 3'),
                   ],
                 ),
                 const SizedBox(height: 15),
-                ElevatedButton.icon(
+                BotonPrincipal(
                   onPressed: calcularPerimetro,
-                  icon: const Icon(Icons.calculate),
-                  label: const Text('Calcular perímetro'),
+                  icono: Icons.calculate_rounded,
+                  texto: 'Calcular perímetro',
                 ),
                 const SizedBox(height: 15),
                 CajaResultado(
@@ -159,10 +157,10 @@ class _TrianguloPageState extends State<TrianguloPage> {
               ],
             ),
             const SizedBox(height: 15),
-            OutlinedButton.icon(
+            BotonSecundario(
               onPressed: limpiar,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Limpiar campos'),
+              icono: Icons.restart_alt_rounded,
+              texto: 'Limpiar campos',
             ),
           ],
         ),
